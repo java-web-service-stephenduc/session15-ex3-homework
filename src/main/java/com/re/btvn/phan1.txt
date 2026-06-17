@@ -1,0 +1,11 @@
+Phần 1 - Phân tích logic:
+
+1. Tại sao khi truy cập '/products', bạn thấy danh sách sản phẩm mà không cần đăng nhập?
+   - Khi client gửi một HTTP GET Request tới đường dẫn '/products', Servlet Container (như Embedded Tomcat) của ứng dụng Spring Boot sẽ tiếp nhận yêu cầu này.
+   - DispatcherServlet (Bộ điều phối trung tâm của Spring MVC) sẽ tìm kiếm Handler Mapping phù hợp và định tuyến (routing) yêu cầu trực tiếp đến phương thức `getAllProducts()` trong `ProductController`.
+   - Phương thức này thực thi và trả về danh sách sản phẩm dưới dạng JSON cho client mà không gặp bất kỳ rào cản hay sự kiểm tra nào. Do đó, bất kỳ ai có URL đều có thể truy cập được dữ liệu này.
+
+2. Phân tích nguyên nhân gốc rễ dẫn đến hành vi này:
+   - Thiếu Dependency Bảo mật: Ứng dụng Spring Boot ban đầu chỉ tích hợp thư viện `spring-boot-starter-web` để phát triển web mà không có `spring-boot-starter-security`. Do đó, ứng dụng hoàn toàn không có các cơ chế tự động bảo vệ.
+   - Không có bộ lọc bảo mật (Security Filter Chain): Trong Spring Security, bảo mật được thực thi thông qua một chuỗi các Filter (DelegatingFilterProxy và SecurityFilterChain). Khi không có Spring Security, chuỗi bộ lọc này không tồn tại. Mọi request đi vào hệ thống sẽ được chuyển thẳng đến DispatcherServlet và Controller xử lý trực tiếp.
+   - Mặc định mở của Spring MVC: Theo cơ chế mặc định của Spring MVC, tất cả các controller endpoints được khai báo bằng các annotation như `@GetMapping` hoặc `@PostMapping` đều ở chế độ công khai (publicly accessible). Lập trình viên phải chủ động tích hợp bảo mật và cấu hình phân quyền nếu muốn hạn chế quyền truy cập.
